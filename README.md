@@ -6,6 +6,8 @@ A web page that suggests the stage of a pressure injury from a photo. Everything
 
 **Open the web app: https://szcs10132716.github.io/skin-b-pressure-injury/**
 
+The same page for users in mainland China, hosted on ModelScope: https://szcs10132716-skin-b-pressure-injury.ms.show/
+
 [中文说明](#中文说明)
 
 ## What it does
@@ -81,6 +83,8 @@ Public pressure injury images used for the built-in classifier: [PIID](https://d
 这个网页根据照片给出压力性损伤的分期建议。全部计算在访问者的浏览器里完成，照片不会上传。
 
 **仅供科研与学术交流，不用于诊断或治疗决策。**
+
+中国大陆访问地址（魔搭社区，内容相同）：https://szcs10132716-skin-b-pressure-injury.ms.show/
 
 - **判断分期**：打开照片，拖动框出创面，即可看到六种分期（Ⅰ～Ⅳ期、深部组织损伤、不可分期）的可能性；热力图显示该建议依赖照片的哪些部位。
 - **用自己的病例训练**：每期添加约 5 张已分期的照片，浏览器在一秒内训练出一个小型分类器，可以保存为只含数值的文件。

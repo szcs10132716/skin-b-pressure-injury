@@ -187,6 +187,11 @@ for (const r of document.querySelectorAll('[name=clf]')) r.onchange = async () =
   const me = ++turn, r2 = await ask('restage', { clf: current() });
   if (me === turn) { result = r2; boxer.heat = null; boxer.draw(); showBusy(null); show(); }
 };
+$('back').onclick = () => {                                   // to the start, where the sample photos are
+  turn++; if (mapping) ask('stop');
+  pic = result = null; fault(''); boxer.set(null, null); $('stage').hidden = true; $('empty').hidden = false; show();
+  ask('load').catch(() => {}).then(() => { if (!pic) showBusy(null); });
+};
 for (const id of ['file', 'file2']) $(id).onchange = e => { take(e.target.files[0]); e.target.value = ''; };
 const zone = $('view-stage');
 zone.addEventListener('dragover', e => { e.preventDefault(); $('empty').classList.add('over'); });
@@ -197,7 +202,7 @@ addEventListener('paste', e => { const f = [...(e.clipboardData?.files || [])].f
 let samples = [];
 fetch('./samples/index.json').then(r => r.ok ? r.json() : []).catch(() => []).then(a => { samples = a; listSamples(); $('elsewhere').hidden = a.length > 0; });
 function listSamples() {
-  $('samples').hidden = !samples.length;
+  $('samples').hidden = $('back').hidden = !samples.length;
   $('samples').querySelector('.row').replaceChildren(...samples.map((s, i) => {
     const b = document.createElement('button'), m = new Image();
     b.type = 'button'; b.setAttribute('aria-label', fill(t.sample, { i: i + 1 })); m.alt = ''; m.src = './samples/' + s.file; b.append(m);
@@ -279,7 +284,7 @@ function speak() {
   $('view-about').innerHTML = t.about; $('elsewhere').innerHTML = t.elsewhere;
   $('canvas').setAttribute('aria-label', t.hintBox);
   $('mirrors').hidden = !MIRRORS.length;
-  $('mirrors').replaceChildren(t.mirrors + ' ', ...MIRRORS.flatMap((m, i) => { const a = document.createElement('a'); a.href = m.url; a.textContent = m.name; return i ? [', ', a] : [a]; }));
+  $('mirrors').replaceChildren(t.mirrors + ' ', ...MIRRORS.flatMap((m, i) => { const a = document.createElement('a'); a.href = m.url; a.textContent = m.name; a.target = '_blank'; a.rel = 'noopener'; return i ? [', ', a] : [a]; }));
   if ($('fault').dataset.key) fault($('fault').dataset.key);
   if (busy) showBusy(...busy);
   if (message) tell(...message);

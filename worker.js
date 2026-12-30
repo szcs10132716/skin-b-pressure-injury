@@ -8,30 +8,31 @@ let last = null;                             // last staged wound: { crop, feat,
 
 const say = (type, data) => postMessage({ type, ...data });
 
-async function read(url, onBytes, signal) {
-  const r = await fetch(url, { signal });
-  if (!r.ok) throw new Error('HTTP ' + r.status);
-  const parts = [], rd = r.body.getReader();
-  let n = 0;
-  for (;;) {
-    const { done, value } = await rd.read();
-    if (done) break;
-    parts.push(value); n += value.length; onBytes && onBytes(n);
+// Fetch one file into "into" from position "at"; gives the position after its last byte. Tries three times.
+async function read(url, into, at, onBytes) {
+  for (let k = 1; ; k++) {
+    try {
+      const r = await fetch(url);
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      const rd = r.body.getReader();
+      for (let n = at; ;) {
+        const { done, value } = await rd.read();
+        if (done) return n;
+        if (n + value.length > into.length) { rd.cancel(); throw new Error('incomplete'); }
+        into.set(value, n); n += value.length; onBytes(n);
+      }
+    } catch (e) { if (k === 3) throw e; await new Promise(r => setTimeout(r, k * 1000)); }
   }
-  const a = new Uint8Array(n);
-  let o = 0;
-  for (const p of parts) { a.set(p, o); o += p.length; }
-  return a;
 }
 const hex = b => Array.from(new Uint8Array(b), v => v.toString(16).padStart(2, '0')).join('');
 
-// The model is offered at more than one address; use the one that answers fastest.
+// Each address is one whole file, or a list of pieces that are joined in order. If there are several, use the one that answers fastest.
 async function fastest(urls) {
   if (urls.length < 2) return urls;
   const t = await Promise.all(urls.map(async u => {
     const t0 = performance.now(), c = new AbortController(), k = setTimeout(() => c.abort(), 6000);
     try {
-      const r = await fetch(u, { headers: { Range: 'bytes=0-524287' }, signal: c.signal, cache: 'no-store' });
+      const r = await fetch([].concat(u)[0], { headers: { Range: 'bytes=0-524287' }, signal: c.signal, cache: 'no-store' });
       if (!r.ok) throw 0;
       const rd = r.body.getReader();
       let n = 0;
@@ -56,10 +57,12 @@ async function weights() {
     }
   }
   let err;
-  for (const u of await fastest(MODEL.urls.map(u => new URL(u, self.location.href).href))) {
+  for (const u of await fastest(MODEL.urls)) {
     try {
-      const a = await read(u, n => say('download', { n, total: MODEL.bytes }));
-      if (a.length !== MODEL.bytes || (crypto.subtle && hex(await crypto.subtle.digest('SHA-256', a)) !== MODEL.sha256)) throw new Error('incomplete');
+      const a = new Uint8Array(MODEL.bytes);
+      let n = 0;
+      for (const piece of [].concat(u)) n = await read(piece, a, n, v => say('download', { n: v, total: MODEL.bytes }));
+      if (n !== MODEL.bytes || (crypto.subtle && hex(await crypto.subtle.digest('SHA-256', a)) !== MODEL.sha256)) throw new Error('incomplete');
       if (store) { try { await store.put(key, new Response(a.slice())); } catch { /* storage full: keep going */ } }
       return a;
     } catch (e) { err = e; }
