@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Skin-B pressure injury staging</title>
+<meta name="description" content="Box a wound in a photo and see its suggested pressure injury stage. The photo stays on your device. For research use only.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230c6b64'/%3E%3Cpath d='M4 12h7l3 11h4l3-11h7' fill='none' stroke='%23fff' stroke-width='3' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1 data-t="title">Skin-B pressure injury staging</h1>
+  <button id="lang" type="button" lang="zh-CN">中文</button>
+  <p data-t="lead"></p>
+</header>
+
+<nav role="tablist" aria-label="Sections">
+  <button role="tab" id="tab-stage" aria-controls="view-stage" aria-selected="true" data-t="tabStage"></button>
+  <button role="tab" id="tab-teach" aria-controls="view-teach" aria-selected="false" data-t="tabTeach"></button>
+  <button role="tab" id="tab-about" aria-controls="view-about" aria-selected="false" data-t="tabAbout"></button>
+</nav>
+
+<main>
+  <section id="view-stage" role="tabpanel" aria-labelledby="tab-stage">
+    <div class="photo">
+      <div id="empty">
+        <label class="button main"><span data-t="choose"></span><input type="file" id="file" accept="image/*"></label>
+        <p data-t="drop"></p>
+        <div id="samples" hidden><p data-t="samples"></p><div class="row"></div></div>
+        <p id="elsewhere" hidden></p>
+      </div>
+      <div id="stage" hidden>
+        <canvas id="canvas" tabindex="0"></canvas>
+        <p class="hint" id="hint" data-t="hintBox"></p>
+        <div class="row">
+          <button type="button" id="map" hidden data-t="showMap"></button>
+          <button type="button" id="whole" data-t="whole"></button>
+          <label class="button"><span data-t="another"></span><input type="file" id="file2" accept="image/*"></label>
+        </div>
+        <div id="legend" hidden><span data-t="less"></span><i></i><span data-t="more"></span><p id="mapNote"></p></div>
+      </div>
+    </div>
+
+    <div class="result" aria-live="polite">
+      <div id="busy" hidden><p id="busyText"></p><progress id="bar" max="1" value="0"></progress></div>
+      <p id="fault" class="fault" hidden></p>
+      <div id="answer">
+        <p id="answerLabel" data-t="scale"></p>
+        <h2 id="answerStage"></h2>
+        <p id="answerMore"></p>
+      </div>
+      <div id="slab"></div>
+      <fieldset id="which"><legend data-t="which"></legend>
+        <label><input type="radio" name="clf" value="builtin" checked><span id="clfBuiltin"></span></label>
+        <label><input type="radio" name="clf" value="own" disabled><span id="clfOwn"></span></label>
+      </fieldset>
+    </div>
+  </section>
+
+  <section id="view-teach" role="tabpanel" aria-labelledby="tab-teach" hidden>
+    <h2 data-t="teachHead"></h2>
+    <p class="wide" data-t="teachLead"></p>
+    <ul id="stages"></ul>
+    <div class="row">
+      <button type="button" class="main" id="train" data-t="train"></button>
+      <button type="button" id="clear" data-t="clear" hidden></button>
+      <label class="button"><span data-t="open"></span><input type="file" id="openClf" accept=".json,application/json"></label>
+    </div>
+    <p id="teachMsg" role="status"></p>
+    <div id="trained" hidden>
+      <p id="trainedText"></p>
+      <div class="row"><button type="button" class="main" id="use" data-t="use"></button><button type="button" id="save" data-t="save"></button></div>
+      <p class="hint" data-t="saveNote"></p>
+    </div>
+  </section>
+
+  <section id="view-about" role="tabpanel" aria-labelledby="tab-about" hidden></section>
+</main>
+
+<footer><p data-t="research"></p><p id="mirrors" hidden></p></footer>
+
+<dialog id="edit"><canvas id="editCanvas" tabindex="0"></canvas><p class="hint" data-t="hintBox"></p>
+  <div class="row"><button type="button" class="main" id="editOk" data-t="done"></button><button type="button" id="editDel" data-t="remove"></button></div></dialog>
+<script type="module" src="app.js"></script>
+</body>
+</html>
